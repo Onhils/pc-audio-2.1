@@ -4,8 +4,6 @@
   mpv-ovladac centr|sloupy|mix     dialogy z centru / ze sloupů / mix (jen 3.1, filmy 5.1)
   mpv-ovladac zadni-zap|zadni-vyp  zadní reproduktory zap / vyp (vyp = přimíchat do sloupů; jen 5.1)
   mpv-ovladac 220-zap|220-vyp      ubrat 220 Hz ve sloupech o 6 dB / vrátit (A/B „nafouklosti“, všechny režimy)
-  mpv-ovladac dvere-otevrene|dvere-zavrene  EQ basů pro otevřené / zavřené dveře pokoje (56 Hz 0 / −5 dB;
-                                   pamatuje si, platí i po restartu)
   mpv-ovladac zpet                 o 5 s zpět
   mpv-ovladac pauza                pauza / přehrát
   mpv-ovladac test                 jen ukáže v obraze nápis (ověření spojení)
@@ -15,7 +13,6 @@
 Komunikuje přes IPC socket mpv (input-ipc-server=~~/socket v mpv.conf).
 """
 import json
-import re
 import os
 import socket
 import subprocess
@@ -37,28 +34,8 @@ PARAMS = {  # parametry filtru room_eq_21 (zadni-* jen v 5.1)
     "zadni-vyp": ([("fl_mix:Gain 2", 0.707), ("fr_mix:Gain 2", 0.707), ("rl_gain:Gain 1", 0.0), ("rr_gain:Gain 1", 0.0)], "Zadní: VYP (hrají sloupy)"),
     "220-zap":   ([("fl224:Gain", -6.0), ("fr224:Gain", -6.0)], "220 Hz: UBRÁNO (−6 dB)"),
     "220-vyp":   ([("fl224:Gain", 0.0), ("fr224:Gain", 0.0)], "220 Hz: PŮVODNÍ"),
-    "dvere-otevrene": ([("fl56:Gain", 0.0), ("fr56:Gain", 0.0), ("lfe56:Gain", 0.0)], "Dveře: OTEVŘENÉ (56 Hz bez úprav)"),
-    "dvere-zavrene":  ([("fl56:Gain", -5.0), ("fr56:Gain", -5.0), ("lfe56:Gain", -5.0)], "Dveře: ZAVŘENÉ (56 Hz −5 dB)"),
 }
 
-
-def remember_doors(cmd, params):
-    """Uloží volbu dveří, aby platila i po restartu PipeWire / setup.sh."""
-    state = cmd.split("-", 1)[1]
-    with open(os.path.expanduser("~/.config/pc-audio-dvere"), "w") as fh:
-        fh.write(state + "\n")
-    conf = os.path.expanduser("~/.config/pipewire/pipewire.conf.d/91-room-eq.conf")
-    try:
-        lines = open(conf).read().split("\n")
-    except OSError:
-        return
-    g = params[0][1]
-    out = []
-    for ln in lines:
-        if re.search(r"name = (fl|fr|lfe)56 label", ln):
-            ln = re.sub(r'"Gain" = -?[0-9.]+', f'"Gain" = {g}', ln)
-        out.append(ln)
-    open(conf, "w").write("\n".join(out))
 
 
 def mpv_send(cmd):
@@ -83,8 +60,6 @@ if len(sys.argv) == 2 and sys.argv[1] in PARAMS:
     if r.returncode:
         print(r.stderr or r.stdout)
         sys.exit(1)
-    if sys.argv[1].startswith("dvere-"):
-        remember_doors(sys.argv[1], params)
     try:
         mpv_send(["show-text", text])
     except OSError:

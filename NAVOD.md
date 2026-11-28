@@ -67,7 +67,7 @@ cd ~/pc-audio-2.1 && ./setup.sh 2.1     # zpátky bez centru
 
 Ve 3.1 jdou v **mpv** během filmu přepínat dialogy: **F1** = z centru, **F2** = ze sloupů (jako 2.1), **F3** = mix. Hodí se na srovnání ve stejné scéně.
 
-📱 **Z telefonu:** aplikace **KDE Connect** (spárovaná s PC přes GSConnect) → tvůj počítač → **Spustit příkaz**. Najdeš tam: Dialogy CENTR / SLOUPY / MIX, **220 Hz: UBRAT / PŮVODNÍ** (porovnání „nafouklosti“ hlasů, funguje i mimo mpv), **Dveře: OTEVŘENÉ / ZAVŘENÉ** (basy podle toho, jestli jsou dveře pokoje otevřené; volba se pamatuje i po restartu), Zpět 5 s, Pauza, **Smyčka** (1× začátek, 2× konec → úsek se pořád opakuje, 3× zrušit). `setup.sh` to nastaví sám, když je telefon spárovaný.
+📱 **Z telefonu:** aplikace **KDE Connect** (spárovaná s PC přes GSConnect) → tvůj počítač → **Spustit příkaz**. Najdeš tam: Dialogy CENTR / SLOUPY / MIX, **220 Hz: UBRAT / PŮVODNÍ** (porovnání „nafouklosti“ hlasů, funguje i mimo mpv), Zpět 5 s, Pauza, **Smyčka** (1× začátek, 2× konec → úsek se pořád opakuje, 3× zrušit). `setup.sh` to nastaví sám, když je telefon spárovaný.
 
 Po přepnutí na 3.1 jednou spusť `./kalibrace.sh`, vyber **5) Hlasitost CENTRU** a točením **PRE LEVEL CENTRE** vzadu na Pentě srovnej centr se sloupy.
 
@@ -125,7 +125,7 @@ V nabídce jdi popořadě:
 
 - Najde zvukovou kartu a přepne ji na **2.1**, nebo pro **3.1** na 5.1 profil (zadní kanály zůstanou prázdné).
 - Basy pod **~100 Hz** posílá do subu. Ve 2.1 přes PipeWire (`lfe-cutoff = 200`, protože číslo v PipeWire je dvojnásobek skutečného dělení), ve 3.1 vlastním filtrem, který navíc odebere basy z centru a pošle je do subu. Křivka je v obou režimech stejná.
-- Zapne **ekvalizér místnosti** (38 Hz −7 dB, 70 Hz −9 dB, 120 Hz −10 dB, ve sloupech +6 dB na 93 Hz; při zavřených dveřích navíc 56 Hz −5 dB – přepíná se z telefonu „Dveře: OTEVŘENÉ / ZAVŘENÉ“; měřeno mikrofonem), změřený v pokoji s postelí.
+- Zapne **ekvalizér místnosti** (38 Hz −7 dB, 70 Hz −9 dB, 120 Hz −10 dB, ve sloupech +6 dB na 93 Hz; měřeno mikrofonem), změřený v pokoji s postelí.
 - Vypne **uspávání zvukové karty** a po každém přihlášení ji krátce „probudí“, aby v tichu nebylo slyšet rušení.
 - Nastaví **mpv**, aby filmy 5.1 správně smíchal do 2.1 a neořezával zvuk.
 - Na konci **potichu ověří**, že do subu jdou basy a výšky ne.
