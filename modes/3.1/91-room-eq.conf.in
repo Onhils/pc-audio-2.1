@@ -7,7 +7,7 @@
 #       + LFE stopa
 #   centr: LR4 horní propust 80 Hz (Mythos Three hraje do ~45 Hz; 100 Hz bralo hlasu „tělo“ -> dutý zvuk)
 #   sloupy: plné pásmo (jako ve 2.1)
-# Ekvalizace místnosti (měřeno z postele 2026-11-27): 38 Hz -7 dB Q2 + 56 Hz -5 dB Q8 (2026-11-27 večer, měřeno mikrofonem CM25 přes Focusrite Solo, viz README), 70 Hz -9 dB Q5, 120 Hz -10 dB Q4.
+# Ekvalizace místnosti (měřeno z postele 2026-11-27): 38 Hz -7 dB Q2 + 56 Hz -5 dB Q8 (2026-11-27 večer, měřeno mikrofonem CM25 přes Focusrite Solo, viz README), 70 Hz -9 dB Q5, 120 Hz -10 dB Q4; jen sloupy +6 dB 93 Hz Q5 (2026-11-28, díra u postele, sub tam má nulu místnosti, fázově sub+sloupy v pořádku).
 context.modules = [
 {   name = libpipewire-module-filter-chain
     args = {
@@ -34,11 +34,13 @@ context.modules = [
                 { type = builtin name = fl56 label = bq_peaking control = { "Freq" = 56.0  "Q" = 8.0 "Gain" = -5.0 } }
                 { type = builtin name = fl70   label = bq_peaking control = { "Freq" = 70.0  "Q" = 5.0 "Gain" = -9.0 } }
                 { type = builtin name = fl120  label = bq_peaking control = { "Freq" = 120.0 "Q" = 4.0 "Gain" = -10.0 } }
+                { type = builtin name = fl93 label = bq_peaking control = { "Freq" = 93.0 "Q" = 5.0 "Gain" = 6.0 } }    # jen sloupy: díra 90–98 Hz (sub tam má nulu místnosti)
                 { type = builtin name = fl224 label = bq_peaking control = { "Freq" = 224.0 "Q" = 4.0 "Gain" = 0.0 } }   # A/B z telefonu: 0 = vyp, -6 = zap
                 { type = builtin name = fr38 label = bq_peaking control = { "Freq" = 38.0  "Q" = 2.0 "Gain" = -7.0 } }
                 { type = builtin name = fr56 label = bq_peaking control = { "Freq" = 56.0  "Q" = 8.0 "Gain" = -5.0 } }
                 { type = builtin name = fr70   label = bq_peaking control = { "Freq" = 70.0  "Q" = 5.0 "Gain" = -9.0 } }
                 { type = builtin name = fr120  label = bq_peaking control = { "Freq" = 120.0 "Q" = 4.0 "Gain" = -10.0 } }
+                { type = builtin name = fr93 label = bq_peaking control = { "Freq" = 93.0 "Q" = 5.0 "Gain" = 6.0 } }    # jen sloupy: díra 90–98 Hz (sub tam má nulu místnosti)
                 { type = builtin name = fr224 label = bq_peaking control = { "Freq" = 224.0 "Q" = 4.0 "Gain" = 0.0 } }   # A/B z telefonu: 0 = vyp, -6 = zap
                 { type = builtin name = fc120  label = bq_peaking control = { "Freq" = 120.0 "Q" = 4.0 "Gain" = -10.0 } }
                 { type = builtin name = lfe38 label = bq_peaking control = { "Freq" = 38.0  "Q" = 2.0 "Gain" = -7.0 } }
@@ -47,8 +49,10 @@ context.modules = [
                 { type = builtin name = lfe120 label = bq_peaking control = { "Freq" = 120.0 "Q" = 4.0 "Gain" = -10.0 } }
             ]
             links = [
-                { output = "fr120:Out" input = "fr224:In" }
-                { output = "fl120:Out" input = "fl224:In" }
+                { output = "fr120:Out" input = "fr93:In" }
+                { output = "fr93:Out" input = "fr224:In" }
+                { output = "fl120:Out" input = "fl93:In" }
+                { output = "fl93:Out" input = "fl224:In" }
                 { output = "in_fl:Out" input = "fl38:In" }
                 { output = "fl38:Out" input = "fl56:In" }
                 { output = "fl56:Out" input = "fl70:In" }

@@ -20,7 +20,7 @@ LEAD = 0.5                     # ticho před pípnutím
 BEEP = 0.05
 GAP = 0.45                     # ticho po pípnutí
 
-EQ = [(37.0, 3.0, -4.0), (70.0, 5.0, -9.0), (120.0, 4.0, -10.0)]
+EQ = [(38.0, 2.0, -7.0), (56.0, 8.0, -5.0), (70.0, 5.0, -9.0), (120.0, 4.0, -10.0)]   # společné sub+sloupy (93 Hz +6 jen sloupy – nepočítáno)
 
 
 def peaking_db(f, f0, q, g):
