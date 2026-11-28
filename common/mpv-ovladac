@@ -4,6 +4,7 @@
   mpv-ovladac centr|sloupy|mix     dialogy z centru / ze sloupů / mix (jen 3.1, filmy 5.1)
   mpv-ovladac zadni-zap|zadni-vyp  zadní reproduktory zap / vyp (vyp = přimíchat do sloupů; jen 5.1)
   mpv-ovladac 220-zap|220-vyp      ubrat 220 Hz ve sloupech o 6 dB / vrátit (A/B „nafouklosti“, všechny režimy)
+  mpv-ovladac postel|stul          EQ basů pro poslech z postele / od stolu (pamatuje si, platí i po restartu)
   mpv-ovladac zpet                 o 5 s zpět
   mpv-ovladac pauza                pauza / přehrát
   mpv-ovladac test                 jen ukáže v obraze nápis (ověření spojení)
@@ -13,6 +14,7 @@
 Komunikuje přes IPC socket mpv (input-ipc-server=~~/socket v mpv.conf).
 """
 import json
+import re
 import os
 import socket
 import subprocess
@@ -35,6 +37,38 @@ PARAMS = {  # parametry filtru room_eq_21 (zadni-* jen v 5.1)
     "220-zap":   ([("fl224:Gain", -6.0), ("fr224:Gain", -6.0)], "220 Hz: UBRÁNO (−6 dB)"),
     "220-vyp":   ([("fl224:Gain", 0.0), ("fr224:Gain", 0.0)], "220 Hz: PŮVODNÍ"),
 }
+
+# Profily poslechového místa (měřeno mikrofonem 2026-11-28, průměr 4 poloh kolem hlavy).
+# Postel: 38 Hz -7, sloupy +6 na 93 Hz.  Stůl: hrb 107-113 Hz +10-13 dB, hluboký bas o 3-8 dB slabší.
+def _profile(g38, g93, g78, g110, g130):
+    p = [("fl93:Gain", g93), ("fr93:Gain", g93)]
+    for c in ("fl", "fr", "lfe"):
+        p += [(f"{c}38:Gain", g38), (f"{c}s78:Gain", g78), (f"{c}s110:Gain", g110), (f"{c}s130:Gain", g130)]
+    return p
+
+
+PROFILES = {
+    "postel": (_profile(-7.0, 6.0, 0.0, 0.0, 0.0), "Poslech: POSTEL"),
+    "stul":   (_profile(-5.0, 6.0, -4.0, -10.0, -4.0), "Poslech: STŮL"),
+}
+PARAMS.update(PROFILES)
+PROFILE_FILE = os.path.expanduser("~/.config/pc-audio-profil")
+CONF = os.path.expanduser("~/.config/pipewire/pipewire.conf.d/91-room-eq.conf")
+
+
+def remember_profile(name, params):
+    """Uloží profil a zapíše ho i do nainstalovaného configu, aby platil po restartu PipeWire."""
+    with open(PROFILE_FILE, "w") as fh:
+        fh.write(name + "\n")
+    try:
+        text = open(CONF).read()
+    except OSError:
+        return
+    for key, val in params:
+        node = key.split(":")[0]
+        text = re.sub(rf'(name = {node} +label = bq_peaking control = \{{.*?"Gain" = )-?[0-9.]+',
+                      lambda m: m.group(1) + str(val), text)
+    open(CONF, "w").write(text)
 
 
 
@@ -60,6 +94,8 @@ if len(sys.argv) == 2 and sys.argv[1] in PARAMS:
     if r.returncode:
         print(r.stderr or r.stdout)
         sys.exit(1)
+    if sys.argv[1] in PROFILES:
+        remember_profile(sys.argv[1], params)
     try:
         mpv_send(["show-text", text])
     except OSError:

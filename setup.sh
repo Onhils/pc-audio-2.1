@@ -120,7 +120,7 @@ if command -v dconf >/dev/null && [[ -n "$(dconf read /org/gnome/shell/extension
   bin="$HOME/.local/bin/mpv-ovladac"
   list="{"
   i=0
-  for pair in "centr:Dialogy: CENTR" "sloupy:Dialogy: SLOUPY" "mix:Dialogy: MIX" "zadni-zap:Zadní: ZAP" "zadni-vyp:Zadní: VYP (do sloupů)" "220-zap:220 Hz: UBRAT" "220-vyp:220 Hz: PŮVODNÍ" "zpet:Zpět 5 s" "pauza:Pauza / přehrát" "smycka:Smyčka (začátek / konec / zrušit)"; do
+  for pair in "centr:Dialogy: CENTR" "sloupy:Dialogy: SLOUPY" "mix:Dialogy: MIX" "zadni-zap:Zadní: ZAP" "zadni-vyp:Zadní: VYP (do sloupů)" "220-zap:220 Hz: UBRAT" "220-vyp:220 Hz: PŮVODNÍ" "postel:Poslech: POSTEL" "stul:Poslech: STŮL" "zpet:Zpět 5 s" "pauza:Pauza / přehrát" "smycka:Smyčka (začátek / konec / zrušit)"; do
     i=$((i+1)); cmd=${pair%%:*}; name=${pair#*:}
     list+="'pc-audio-$i': <{'name': <'$name'>, 'command': <'$bin $cmd'>}>, "
   done
@@ -149,6 +149,10 @@ retry pactl set-sink-volume room_eq_21 100% || warn "Hlasitost ekvalizéru nasta
 retry pactl set-sink-volume "$sink" 100%    || warn "Hlasitost výstupu nastav ručně na 100 %"
 retry pactl set-sink-mute "$sink" 0         || true
 ok "Výchozí výstup: $mode EQ (místnost), hlasitost PC 100 %"
+profil=$(cat "$HOME/.config/pc-audio-profil" 2>/dev/null || echo postel)
+[[ $profil == stul ]] || profil=postel
+retry "$HOME/.local/bin/mpv-ovladac" "$profil" || warn "Profil poslechu ($profil) se nepodařilo nastavit"
+ok "Poslech: $([[ $profil == stul ]] && echo STŮL || echo POSTEL) (přepíná se z telefonu)"
 # probudit výstup hned teď i po každém přihlášení (jinak je do prvního zvuku uspaný -> rušení)
 mkdir -p "$HOME/.local/share/pc-audio"
 python3 -c 'import wave,sys; w=wave.open(sys.argv[1],"w"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(48000); w.writeframes(b"\0"*48000*4)' "$HOME/.local/share/pc-audio/silence.wav"
