@@ -91,6 +91,23 @@ Po přepnutí na 3.1 jednou spusť `./kalibrace.sh`, vyber **5) Hlasitost CENTRU
 - Pusť si písničku s basy. **Sub musí hrát.**
 - Když jsou zapnuté, zavři a znovu spusť prohlížeč a přehrávač mpv.
 
+## 📍 Sub a sloupy nechej na místě
+
+Ekvalizér je vyladěný přesně na současné místo subu, sloupů, postele a stolu. Proto:
+
+- **Sub:** nehýbat a neotáčet. Už 10–20 cm změní basy pod 100 Hz o několik dB.
+- **Sloupy:** pár cm nevadí. Neposouvej je o víc než 10 cm od stěny a neměň natočení.
+- **Postel, stůl, velký nábytek, velký koberec:** taky mění basy.
+- **Označ si místa:** kousky pásky na podlaze u rohů subu a obou sloupů, k tomu fotka shora. Po úklidu všechno vrať přesně na pásky.
+
+**Když se něco posune a nejde to vrátit:**
+1. Půjč si Evin Focusrite Solo + mikrofon CM25. Gain nech, jak ho má Eva (asi 11:30), a zapni **48V**. Air nech vypnutý.
+2. Mikrofon dej na střed postele do výšky uší, mluvicí stranou k reproduktorům.
+3. Požádej Clauda o měření (`scripts/mereni-mikrofonem.py`, 2 minuty). Ukáže, jestli ekvalizér pořád sedí, a když ne, upraví ho.
+4. Nakonec Evě vrať Solo jako dřív: **48V vypnout, Air zapnout**.
+
+Bez mikrofonu jde použít telefon (Krok 5), je ale mnohem méně přesný.
+
 ## 🎯 Krok 5: Doladění (jen když je potřeba)
 
 Dělá se, když je nový pokoj, posunutý sub nebo basy prostě nesedí. Potřebuješ telefon s aplikací **Sound Meter**.
