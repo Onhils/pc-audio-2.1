@@ -101,12 +101,15 @@ rear_ms=${REAR_DELAY_MS:-$(cat "$delayfile" 2>/dev/null || echo 0)}
 [[ $rear_ms =~ ^[0-9]+([.][0-9]+)?$ ]] && python3 -c "import sys; sys.exit(0 if float('$rear_ms') <= 50 else 1)" \
   || die "REAR_DELAY_MS musí být číslo 0–50 (milisekundy), dostal jsem '$rear_ms'."
 rear_s=$(python3 -c "print(round(float('$rear_ms')/1000, 5))")
-sed -e "s|@SINK@|$sink|" -e "s|@REAR_DELAY_S@|$rear_s|g" -e "s|@REAR_DELAY_MS@|$rear_ms|g" \
+doorfile="$HOME/.config/pc-audio-dvere"   # otevrene | zavrene (přepíná mpv-ovladac dvere-*)
+dvere=$(cat "$doorfile" 2>/dev/null || echo otevrene)
+if [[ $dvere == zavrene ]]; then g56=-5.0; else g56=0.0; dvere=otevrene; fi
+sed -e "s|@SINK@|$sink|" -e "s|@G56@|$g56|g" -e "s|@REAR_DELAY_S@|$rear_s|g" -e "s|@REAR_DELAY_MS@|$rear_ms|g" \
     "$M/91-room-eq.conf.in" > "$HOME/.config/pipewire/pipewire.conf.d/91-room-eq.conf"
 if [[ $mode == 5.1 ]]; then echo "$rear_ms" > "$delayfile"; fi
 echo "$mode" > "$modefile"
 ok "Basy do subu (dělení ~100 Hz)"
-ok "Ekvalizér místnosti (38, 70, 120 Hz; sloupy +93 Hz; 220 Hz přepínatelné z telefonu)"
+ok "Ekvalizér místnosti (38, 70, 120 Hz; sloupy +93 Hz; dveře: $([[ $dvere == zavrene ]] && echo zavřené || echo otevřené); 220 Hz a dveře přepínatelné z telefonu)"
 ok "Výstup se neuspává (žádné rušení v tichu)"
 ok "mpv: filmy 5.1/7.1 se správně smíchají do $mode"
 if [[ $mode != 2.1 ]]; then ok "Centr: basy pod 80 Hz jdou do subu, dialogy z Mythos Three"; ok "mpv klávesy: F1 = dialogy z centru, F2 = ze sloupů, F3 = mix"; fi
@@ -119,7 +122,7 @@ if command -v dconf >/dev/null && [[ -n "$(dconf read /org/gnome/shell/extension
   bin="$HOME/.local/bin/mpv-ovladac"
   list="{"
   i=0
-  for pair in "centr:Dialogy: CENTR" "sloupy:Dialogy: SLOUPY" "mix:Dialogy: MIX" "zadni-zap:Zadní: ZAP" "zadni-vyp:Zadní: VYP (do sloupů)" "220-zap:220 Hz: UBRAT" "220-vyp:220 Hz: PŮVODNÍ" "zpet:Zpět 5 s" "pauza:Pauza / přehrát" "smycka:Smyčka (začátek / konec / zrušit)"; do
+  for pair in "centr:Dialogy: CENTR" "sloupy:Dialogy: SLOUPY" "mix:Dialogy: MIX" "zadni-zap:Zadní: ZAP" "zadni-vyp:Zadní: VYP (do sloupů)" "220-zap:220 Hz: UBRAT" "220-vyp:220 Hz: PŮVODNÍ" "dvere-otevrene:Dveře: OTEVŘENÉ" "dvere-zavrene:Dveře: ZAVŘENÉ" "zpet:Zpět 5 s" "pauza:Pauza / přehrát" "smycka:Smyčka (začátek / konec / zrušit)"; do
     i=$((i+1)); cmd=${pair%%:*}; name=${pair#*:}
     list+="'pc-audio-$i': <{'name': <'$name'>, 'command': <'$bin $cmd'>}>, "
   done

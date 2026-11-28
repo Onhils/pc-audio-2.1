@@ -45,20 +45,20 @@ context.modules = [
                 { type = builtin name = rr_gain label = mixer control = { "Gain 1" = 1.0 } }
                 # ekvalizace místnosti
                 { type = builtin name = fl38 label = bq_peaking control = { "Freq" = 38.0  "Q" = 2.0 "Gain" = -7.0 } }
-                { type = builtin name = fl56 label = bq_peaking control = { "Freq" = 56.0  "Q" = 8.0 "Gain" = 0.0 } }   # vyp 2026-11-28: hrb 56 Hz jen při zavřených dveřích (pak -5)
+                { type = builtin name = fl56 label = bq_peaking control = { "Freq" = 56.0  "Q" = 8.0 "Gain" = @G56@ } }   # dveře: otevřené 0, zavřené -5 (z telefonu / ~/.config/pc-audio-dvere)
                 { type = builtin name = fl70   label = bq_peaking control = { "Freq" = 70.0  "Q" = 5.0 "Gain" = -9.0 } }
                 { type = builtin name = fl120  label = bq_peaking control = { "Freq" = 120.0 "Q" = 4.0 "Gain" = -10.0 } }
                 { type = builtin name = fl93 label = bq_peaking control = { "Freq" = 93.0 "Q" = 5.0 "Gain" = 6.0 } }    # jen sloupy: díra 90–98 Hz (sub tam má nulu místnosti)
                 { type = builtin name = fl224 label = bq_peaking control = { "Freq" = 224.0 "Q" = 4.0 "Gain" = 0.0 } }   # A/B z telefonu: 0 = vyp, -6 = zap
                 { type = builtin name = fr38 label = bq_peaking control = { "Freq" = 38.0  "Q" = 2.0 "Gain" = -7.0 } }
-                { type = builtin name = fr56 label = bq_peaking control = { "Freq" = 56.0  "Q" = 8.0 "Gain" = 0.0 } }   # vyp 2026-11-28: hrb 56 Hz jen při zavřených dveřích (pak -5)
+                { type = builtin name = fr56 label = bq_peaking control = { "Freq" = 56.0  "Q" = 8.0 "Gain" = @G56@ } }   # dveře: otevřené 0, zavřené -5 (z telefonu / ~/.config/pc-audio-dvere)
                 { type = builtin name = fr70   label = bq_peaking control = { "Freq" = 70.0  "Q" = 5.0 "Gain" = -9.0 } }
                 { type = builtin name = fr120  label = bq_peaking control = { "Freq" = 120.0 "Q" = 4.0 "Gain" = -10.0 } }
                 { type = builtin name = fr93 label = bq_peaking control = { "Freq" = 93.0 "Q" = 5.0 "Gain" = 6.0 } }    # jen sloupy: díra 90–98 Hz (sub tam má nulu místnosti)
                 { type = builtin name = fr224 label = bq_peaking control = { "Freq" = 224.0 "Q" = 4.0 "Gain" = 0.0 } }   # A/B z telefonu: 0 = vyp, -6 = zap
                 { type = builtin name = fc120  label = bq_peaking control = { "Freq" = 120.0 "Q" = 4.0 "Gain" = -10.0 } }
                 { type = builtin name = lfe38 label = bq_peaking control = { "Freq" = 38.0  "Q" = 2.0 "Gain" = -7.0 } }
-                { type = builtin name = lfe56 label = bq_peaking control = { "Freq" = 56.0  "Q" = 8.0 "Gain" = 0.0 } }   # vyp 2026-11-28: hrb 56 Hz jen při zavřených dveřích (pak -5)
+                { type = builtin name = lfe56 label = bq_peaking control = { "Freq" = 56.0  "Q" = 8.0 "Gain" = @G56@ } }   # dveře: otevřené 0, zavřené -5 (z telefonu / ~/.config/pc-audio-dvere)
                 { type = builtin name = lfe70  label = bq_peaking control = { "Freq" = 70.0  "Q" = 5.0 "Gain" = -9.0 } }
                 { type = builtin name = lfe120 label = bq_peaking control = { "Freq" = 120.0 "Q" = 4.0 "Gain" = -10.0 } }
             ]
